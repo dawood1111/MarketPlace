@@ -2,18 +2,18 @@ const API = "http://localhost:5296";
 
 // The ids match the category ids in the database.
 const categories = [
-    { id: 1, name: "Fruit & Veg", img: "./img/menu/watermelon.webp" },
-    { id: 2, name: "Poultry, Meat & Seafood", img: "./img/menu/che.webp" },
-    { id: 3, name: "Bakery", img: "./img/menu/bread.webp" },
-    { id: 4, name: "Dairy & Eggs", img: "./img/menu/you.webp" },
-    { id: 5, name: "Deli", img: "./img/deli/سنيورة روست حبش اقتصادي 500 غم.png" },
-    { id: 6, name: "Snacks & Chocolate", img: "./img/menu/chips.webp" },
-    { id: 7, name: "Disposables", img: "./img/menu/fijne.webp" },
-    { id: 8, name: "Frozen Food", img: "./img/menu/frozen.webp" },
-    { id: 9, name: "Coffee & Tea", img: "./img/menu/amercanco.webp" },
-    { id: 10, name: "Drinks", img: "./img/menu/drinks.webp" },
-    { id: 11, name: "Cleaning & Laundry", img: "./img/menu/clean.webp" },
-    { id: 12, name: "Cooking & Baking", img: "./img/menu/cooking.webp" },
+    { id: 1, name: "Fruit & Veg", color: "#E3F4DC", img: "./img/menu/watermelon.webp" },
+    { id: 2, name: "Poultry, Meat & Seafood", color: "#FFE1DC", img: "./img/menu/che.webp" },
+    { id: 3, name: "Bakery", color: "#FFEBCB", img: "./img/menu/bread.webp" },
+    { id: 4, name: "Dairy & Eggs", color: "#DDEEFB", img: "./img/menu/you.webp" },
+    { id: 5, name: "Deli", color: "#FFE3D1", img: "./img/deli/سنيورة روست حبش اقتصادي 500 غم.png" },
+    { id: 6, name: "Snacks & Chocolate", color: "#FFE9A8", img: "./img/menu/chips.webp" },
+    { id: 7, name: "Disposables", color: "#E6F1E4", img: "./img/menu/fijne.webp" },
+    { id: 8, name: "Frozen Food", color: "#DDF0F4", img: "./img/menu/frozen.webp" },
+    { id: 9, name: "Coffee & Tea", color: "#EFE2D6", img: "./img/menu/amercanco.webp" },
+    { id: 10, name: "Drinks", color: "#DFF3EA", img: "./img/menu/drinks.webp" },
+    { id: 11, name: "Cleaning & Laundry", color: "#E4E4FA", img: "./img/menu/clean.webp" },
+    { id: 12, name: "Cooking & Baking", color: "#FFF0C2", img: "./img/menu/cooking.webp" },
 ];
 
 const $ = (selector) => document.querySelector(selector);
@@ -90,10 +90,20 @@ categories.forEach((category) => {
     link.append(img, category.name);
     $(".aisles").append(link);
 
+    const footLink = el("a", "", category.name);
+    footLink.href = link.href;
+    $(".foot-links").append(footLink);
+
     const section = el("section", "firstpro");
     section.id = `category-${category.id}`;
     section.hidden = true;
-    section.append(el("h2", "", category.name), el("div", "Category-Container"));
+    const head = el("div", "category-head");
+    head.style.background = category.color;
+    const picture = el("img");
+    picture.src = category.img;
+    picture.alt = "";
+    head.append(el("h2", "", category.name), el("p", "category-count"), picture);
+    section.append(head, el("div", "Category-Container"));
     $(".allpro").append(section);
 });
 
@@ -115,7 +125,10 @@ function productCard(product) {
     const heart = button("favourite", "", "Favourite", () => {
         if (!favourites.delete(name)) favourites.add(name);
         save("favourites", favourites);
-        heart.setAttribute("aria-pressed", favourites.has(name));
+        // The same product can also be on the cheap shelf or in the detail window.
+        cardsOf(name).forEach((other) =>
+            other.querySelector(".favourite").setAttribute("aria-pressed", favourites.has(name))
+        );
         if (onlyFavourites()) filterProducts();
     });
     heart.setAttribute("aria-pressed", favourites.has(name));
@@ -128,6 +141,8 @@ function productCard(product) {
     pictures.set(name, img.src);
 
     const photo = el("div", "photo");
+    const open = button("open-product", "", "Details of", () => showProduct(product));
+    open.append(img);
     const title = el("h3", "", name);
     title.dir = "auto";
 
@@ -142,12 +157,64 @@ function productCard(product) {
     const add = button("add-to-cart", "+", "Add to cart:", () => {
         changeQuantity(name, price, 1);
         more.focus();
+        flyToCart(img);
     });
 
-    photo.append(img, heart, add, stepper);
+    photo.append(open, heart, add, stepper);
     card.append(photo, el("p", "price", money(price)), title);
     return card;
 }
+
+const cardsOf = (name) => [...document.querySelectorAll(".proud")].filter((card) => card.dataset.name === name);
+
+// The picture moves to the cart, so you see where the product went.
+function flyToCart(img) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = img.getBoundingClientRect();
+    const target = wideScreen.matches ? $(".cart-head") : $(".cart-button");
+    const to = target.getBoundingClientRect();
+    const copy = el("img", "flying");
+    copy.src = img.src;
+    copy.alt = "";
+    Object.assign(copy.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    (img.closest("dialog") || document.body).append(copy);
+    const x = to.left + to.width / 2 - from.left - from.width / 2;
+    const y = to.top + to.height / 2 - from.top - from.height / 2;
+    copy.animate(
+        [{ transform: "none" }, { transform: `translate(${x}px, ${y}px) scale(.18)`, opacity: 0.4 }],
+        { duration: 550, easing: "cubic-bezier(.5, 0, .3, 1)" }
+    ).finished.finally(() => copy.remove());
+}
+
+/* ---------- Product details ---------- */
+
+let allProducts = [];
+
+function showProduct(product) {
+    const category = categories.find((item) => item.id === product.category_Id);
+    const main = productCard(product);
+    main.classList.add("big");
+    main.querySelector(".photo").style.background = category?.color ?? "";
+    $(".detail-main").replaceChildren(main);
+    $(".detail-category").textContent = category?.name ?? "";
+
+    const related = allProducts
+        .filter((item) => item.category_Id === product.category_Id && item.name !== product.name)
+        .slice(0, 4);
+    $(".detail-related").hidden = related.length === 0;
+    $(".detail-related > div").replaceChildren(...related.map(productCard));
+
+    $("#detail").querySelectorAll(".proud").forEach(showQuantity);
+    if (!$("#detail").open) $("#detail").showModal();
+    $("#detail").scrollTop = 0;
+    $(".closeDetail").focus();
+}
+
+$(".closeDetail").addEventListener("click", () => $("#detail").close());
+// A click on the dark area around the window closes it.
+$("#detail").addEventListener("click", (event) => {
+    if (event.target === $("#detail")) $("#detail").close();
+});
 
 function showQuantity(card) {
     const quantity = cart.get(card.dataset.name)?.quantity || 0;
@@ -171,6 +238,13 @@ async function loadProducts() {
         const response = await fetch(`${API}/UserAdmin/GetProducts`);
         if (!response.ok) throw new Error(response.status);
         const products = await response.json();
+
+        allProducts = products;
+        const cheap = products
+            .filter((product) => Number(product.price) < 1)
+            .sort((a, b) => a.price - b.price)
+            .slice(0, 12);
+        $(".cheap-shelf").append(...cheap.map(productCard));
 
         products.forEach((product) => {
             const section = document.getElementById(`category-${product.category_Id}`);
@@ -202,10 +276,12 @@ function filterProducts() {
         });
         section.hidden = visible === 0;
         $(".aisles").children[index].hidden = visible === 0;
+        section.querySelector(".category-count").textContent = `${visible} ${visible === 1 ? "product" : "products"}`;
         found += visible;
     });
 
     $(".market").hidden = filtered;
+    $(".cheap").hidden = filtered || $(".cheap-shelf").children.length === 0;
     $(".message").textContent = found
         ? ""
         : onlyFavourites() && !text
@@ -362,9 +438,22 @@ $(".checkout").addEventListener("click", () => {
     }
     $(".form-error").textContent = "";
     $("#popupTotal").textContent = money(cartTotal());
+    $(".summary").replaceChildren(
+        ...[...cart].map(([name, item]) => {
+            const row = el("li");
+            const picture = el("img");
+            picture.alt = "";
+            if (pictures.has(name)) picture.src = pictures.get(name);
+            const title = el("span", "", `${name} × ${item.quantity}`);
+            title.dir = "auto";
+            row.append(picture, title, el("b", "", money(item.price * item.quantity)));
+            return row;
+        })
+    );
     $("#popup").showModal();
 });
 $(".closeOrder").addEventListener("click", () => $("#popup").close());
+$(".closeDone").addEventListener("click", () => $("#done").close());
 
 $("#orderForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -400,7 +489,7 @@ $("#orderForm").addEventListener("submit", async (event) => {
         event.target.reset();
         $("#popup").close();
         openCart(false);
-        toast("Your order is placed. Thank you!");
+        $("#done").showModal();
     } catch (problem) {
         console.error(problem);
         error.textContent = "We couldn't place your order. Your cart is still saved. Try again in a moment.";

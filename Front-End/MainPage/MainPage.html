@@ -35,10 +35,18 @@
 
     <main id="top">
         <section class="market">
-            <h1>Your weekly shop, delivered</h1>
+            <div>
+                <h1>Your weekly shop, delivered</h1>
+                <p>Fill your cart, add your address, and place the order.</p>
+            </div>
             <img src="./img/menu/watermelon.webp" alt="">
             <img src="./img/menu/bread.webp" alt="">
             <img src="./img/menu/cooking.webp" alt="">
+        </section>
+
+        <section class="cheap" aria-labelledby="cheap-title" hidden>
+            <h2 id="cheap-title">Under 1 JOD</h2>
+            <div class="cheap-shelf"></div>
         </section>
 
         <div class="tools">
@@ -55,6 +63,11 @@
         <!-- MainPage.js adds one section per category here -->
         <div class="allpro"></div>
         <p class="message" role="status">Loading products…</p>
+
+        <footer class="foot">
+            <p class="logo">DMA-MARKET</p>
+            <nav class="foot-links" aria-label="All categories"></nav>
+        </footer>
     </main>
 
     <div id="overlay" hidden></div>
@@ -73,6 +86,25 @@
         </div>
     </aside>
 
+    <dialog id="detail" aria-label="Product details">
+        <div class="detail-top">
+            <p class="detail-category"></p>
+            <button type="button" class="closeDetail" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="detail-main"></div>
+        <section class="detail-related">
+            <h2>More from this category</h2>
+            <div></div>
+        </section>
+    </dialog>
+
+    <dialog id="done" aria-labelledby="done-title">
+        <img src="./img/menu/watermelon.webp" alt="">
+        <h2 id="done-title">Your order is placed</h2>
+        <p>Thank you! We'll deliver it to the address you gave us.</p>
+        <button type="button" class="primary closeDone">Keep shopping</button>
+    </dialog>
+
     <dialog id="popup" aria-labelledby="popupTitle">
         <form id="orderForm">
             <h2 id="popupTitle">Delivery details</h2>
@@ -82,6 +114,7 @@
             <label>City <input type="text" id="City" autocomplete="address-level2" required></label>
             <label class="wide">Street address <input type="text" id="StreetAddress" autocomplete="street-address" required></label>
             <label class="wide">Phone number <input type="tel" id="PhoneNumber" autocomplete="tel" required></label>
+            <ul class="summary wide" aria-label="Your products"></ul>
             <p class="total wide">Total <span id="popupTotal">0.00 JOD</span></p>
             <p class="form-error wide" role="alert"></p>
             <button type="button" class="closeOrder">Cancel</button>
