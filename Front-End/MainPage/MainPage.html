@@ -22,25 +22,36 @@
             <button type="button" class="Login-button">Log in</button>
             <button type="button" class="Register-button">Register</button>
             <button type="button" class="Logout-button">Log out</button>
-            <button type="button" class="cart-button" aria-label="Open cart">
-                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                <span class="cart-badge">0</span>
-            </button>
         </div>
     </header>
 
+    <!-- Stays at the top while scrolling -->
+    <div class="aisle-bar">
+        <nav class="aisles" aria-label="Categories"></nav>
+        <button type="button" class="cart-button" aria-label="Open cart">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="cart-sum">0.00 JOD</span>
+            <span class="cart-badge">0</span>
+        </button>
+    </div>
+
     <main id="top">
         <section class="market">
-            <div>
-                <h1>Your weekly shop, delivered</h1>
-                <a class="primary" href="#categories">Shop by category</a>
-            </div>
+            <h1>Your weekly shop, delivered</h1>
+            <!-- MainPage.js puts one product from each category on these shelves -->
+            <div class="tiles" id="categories"></div>
         </section>
 
-        <section class="categories" id="categories">
-            <h2>Categories</h2>
-            <div class="tiles"></div>
-        </section>
+        <div class="tools">
+            <button type="button" class="show-favourites" aria-pressed="false"><i class="fa-solid fa-heart" aria-hidden="true"></i>Favourites</button>
+            <label>Sort by
+                <select id="sort">
+                    <option value="">Our order</option>
+                    <option value="low">Lowest price</option>
+                    <option value="high">Highest price</option>
+                </select>
+            </label>
+        </div>
 
         <!-- MainPage.js adds one section per category here -->
         <div class="allpro"></div>
@@ -50,16 +61,19 @@
     <div id="overlay" hidden></div>
 
     <aside class="cart" aria-label="Cart" inert>
+        <div class="receipt">
         <div class="cart-head">
-            <h2>Your cart</h2>
+            <h2>DMA-MARKET</h2>
             <button type="button" class="closeCart" aria-label="Close cart"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <ul class="cart-items"></ul>
         <p class="cart-empty">Your cart is empty.</p>
         <div class="cart-foot">
+            <p class="count">Items <span>0</span></p>
             <p class="total">Total <span>0.00 JOD</span></p>
-            <button type="button" class="primary checkout" disabled>Check out</button>
         </div>
+        </div>
+        <button type="button" class="primary checkout" disabled>Check out</button>
     </aside>
 
     <dialog id="popup" aria-labelledby="popupTitle">

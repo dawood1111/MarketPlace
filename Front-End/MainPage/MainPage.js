@@ -11,7 +11,7 @@ const categories = [
     { id: 7, name: "Disposables", img: "./img/menu/fijne.webp" },
     { id: 8, name: "Frozen Food", img: "./img/menu/frozen.webp" },
     { id: 9, name: "Coffee & Tea", img: "./img/menu/amercanco.webp" },
-    { id: 10, name: "Drinks", img: "Image/Matrix-Up-Carbonated-Drink.jpg" },
+    { id: 10, name: "Drinks", img: "./img/menu/drinks.webp" },
     { id: 11, name: "Cleaning & Laundry", img: "./img/menu/clean.webp" },
     { id: 12, name: "Cooking & Baking", img: "./img/menu/cooking.webp" },
 ];
@@ -59,6 +59,22 @@ $(".Logout-button").addEventListener("click", () => {
     goToLogin();
 });
 
+/* ---------- Saved in this browser ---------- */
+
+function load(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch {
+        return [];
+    }
+}
+
+const save = (key, collection) => localStorage.setItem(key, JSON.stringify([...collection]));
+
+// Product name -> { price, quantity }. Totals are always worked out from this.
+const cart = new Map(load("cart"));
+const favourites = new Set(load("favourites"));
+
 /* ---------- Categories and products ---------- */
 
 categories.forEach((category) => {
@@ -70,6 +86,11 @@ categories.forEach((category) => {
     tile.append(img, el("span", "", category.name));
     $(".tiles").append(tile);
 
+    const link = el("a", "", category.name);
+    link.href = `#category-${category.id}`;
+    link.hidden = true;
+    $(".aisles").append(link);
+
     const section = el("section", "firstpro");
     section.id = `category-${category.id}`;
     section.hidden = true;
@@ -78,27 +99,74 @@ categories.forEach((category) => {
 });
 
 function productCard(product) {
+    const { name } = product;
+    const price = Number(product.price);
     const card = el("article", "proud");
-    card.dataset.name = product.name;
+    card.dataset.name = name;
+    card.dataset.price = price;
+
+    const button = (className, text, label, onClick) => {
+        const b = el("button", className, text);
+        b.type = "button";
+        b.setAttribute("aria-label", `${label} ${name}`);
+        b.addEventListener("click", onClick);
+        return b;
+    };
+
+    const heart = button("favourite", "", "Favourite", () => {
+        if (!favourites.delete(name)) favourites.add(name);
+        save("favourites", favourites);
+        heart.setAttribute("aria-pressed", favourites.has(name));
+        if (onlyFavourites()) filterProducts();
+    });
+    heart.setAttribute("aria-pressed", favourites.has(name));
+    heart.append(el("i", "fa-solid fa-heart"));
 
     const img = el("img", "ProImage");
     img.src = `Image/${encodeURIComponent(product.fileName)}`;
     img.alt = "";
     img.loading = "lazy";
 
-    const name = el("h3", "", product.name);
-    name.dir = "auto";
+    const tag = el("div", "tag");
+    const cost = el("p", "price", price.toFixed(2));
+    cost.append(el("span", "", " JOD"));
+    tag.append(cost);
 
-    const add = el("button", "add-to-cart", "Add to cart");
-    add.type = "button";
-    add.setAttribute("aria-label", `Add ${product.name} to cart`);
-    add.addEventListener("click", () => {
-        changeQuantity(product.name, Number(product.price), 1);
-        toast("Added to your cart");
+    const title = el("h3", "", name);
+    title.dir = "auto";
+
+    // Shows "Add to cart", or − 2 + when the product is already in the cart.
+    const stepper = el("div", "stepper");
+    const less = button("less", "−", "Remove one", () => {
+        changeQuantity(name, price, -1);
+        if (!cart.has(name)) add.focus();
+    });
+    const more = button("more", "+", "Add one", () => changeQuantity(name, price, 1));
+    stepper.append(less, el("span", "in-cart"), more);
+    const add = button("add-to-cart", "Add to cart", "Add to cart:", () => {
+        changeQuantity(name, price, 1);
+        more.focus();
     });
 
-    card.append(img, name, el("p", "price", money(Number(product.price))), add);
+    card.append(heart, img, tag, title, add, stepper);
     return card;
+}
+
+function showQuantity(card) {
+    const quantity = cart.get(card.dataset.name)?.quantity || 0;
+    card.querySelector(".add-to-cart").hidden = quantity > 0;
+    card.querySelector(".stepper").hidden = quantity === 0;
+    card.querySelector(".in-cart").textContent = quantity;
+}
+
+// A saved cart can be old: use today's prices and drop products that are gone.
+function refreshCart(products) {
+    const prices = new Map(products.map((product) => [product.name, Number(product.price)]));
+    cart.forEach((item, name) => {
+        if (prices.has(name)) item.price = prices.get(name);
+        else cart.delete(name);
+    });
+    showCart();
 }
 
 async function loadProducts() {
@@ -111,40 +179,82 @@ async function loadProducts() {
             const section = document.getElementById(`category-${product.category_Id}`);
             if (section) section.querySelector(".Category-Container").append(productCard(product));
         });
+        refreshCart(products);
         filterProducts();
+        watchAisles();
     } catch (error) {
         console.error(error);
         $(".message").textContent = "We couldn't load the products. Refresh the page to try again.";
     }
 }
 
-// Shows only the products that match the search box, and hides empty categories.
+const onlyFavourites = () => $(".show-favourites").getAttribute("aria-pressed") === "true";
+
+// Shows only the products that match the search box and the favourites button, and hides empty categories.
 function filterProducts() {
     const text = $("#search").value.trim().toLowerCase();
+    const filtered = text !== "" || onlyFavourites();
     let found = 0;
 
-    document.querySelectorAll(".firstpro").forEach((section) => {
+    document.querySelectorAll(".firstpro").forEach((section, index) => {
         let visible = 0;
         section.querySelectorAll(".proud").forEach((card) => {
-            card.hidden = !card.dataset.name.toLowerCase().includes(text);
+            const { name } = card.dataset;
+            card.hidden = !name.toLowerCase().includes(text) || (onlyFavourites() && !favourites.has(name));
             if (!card.hidden) visible++;
         });
         section.hidden = visible === 0;
+        $(".aisles").children[index].hidden = visible === 0;
         found += visible;
     });
 
-    $(".categories").hidden = text !== "";
-    $(".market").hidden = text !== "";
-    $(".message").textContent = found ? "" : text ? "No products match your search." : "There are no products yet.";
+    $(".market").hidden = filtered;
+    $(".message").textContent = found
+        ? ""
+        : onlyFavourites() && !text
+          ? "You have no favourites yet. Press the heart on a product to save it here."
+          : filtered
+            ? "No products match your search."
+            : "There are no products yet.";
+}
+
+function sortProducts() {
+    const direction = { low: 1, high: -1 }[$("#sort").value];
+    document.querySelectorAll(".Category-Container").forEach((shelf) => {
+        const cards = [...shelf.children];
+        cards.forEach((card, index) => (card.dataset.order ??= index));
+        cards.sort((a, b) =>
+            direction
+                ? (a.dataset.price - b.dataset.price) * direction
+                : a.dataset.order - b.dataset.order
+        );
+        shelf.append(...cards);
+    });
+}
+
+// Marks the category you are looking at in the bar at the top.
+function watchAisles() {
+    const observer = new IntersectionObserver(
+        (entries) =>
+            entries.forEach(({ target, isIntersecting }) => {
+                const link = $(`.aisles a[href="#${target.id}"]`);
+                link.toggleAttribute("aria-current", isIntersecting);
+                if (isIntersecting) $(".aisles").scrollTo({ left: link.offsetLeft - 60, behavior: "smooth" });
+            }),
+        { rootMargin: "-25% 0px -74% 0px" }
+    );
+    document.querySelectorAll(".firstpro").forEach((section) => observer.observe(section));
 }
 
 $("#search").addEventListener("input", filterProducts);
+$("#sort").addEventListener("change", sortProducts);
+$(".show-favourites").addEventListener("click", (event) => {
+    event.currentTarget.setAttribute("aria-pressed", !onlyFavourites());
+    filterProducts();
+});
 loadProducts();
 
 /* ---------- Cart ---------- */
-
-// Product name -> { price, quantity }. Totals are always worked out from this.
-const cart = new Map();
 
 function changeQuantity(name, price, change) {
     const item = cart.get(name) || { price, quantity: 0 };
@@ -161,6 +271,9 @@ function cartTotal() {
 }
 
 function showCart() {
+    save("cart", cart);
+    document.querySelectorAll(".proud").forEach(showQuantity);
+
     const list = $(".cart-items");
     list.replaceChildren();
     let count = 0;
@@ -198,7 +311,9 @@ function showCart() {
     $(".cart-badge").hidden = count === 0;
     $(".cart-empty").hidden = count > 0;
     $(".checkout").disabled = count === 0;
+    $(".count span").textContent = count;
     $(".cart .total span").textContent = money(cartTotal());
+    $(".cart-sum").textContent = money(cartTotal());
 }
 
 function openCart(open) {
@@ -277,7 +392,7 @@ $("#orderForm").addEventListener("submit", async (event) => {
         toast("Your order is placed. Thank you!");
     } catch (problem) {
         console.error(problem);
-        error.textContent = "We couldn't place your order. Your cart is still saved on this page.";
+        error.textContent = "We couldn't place your order. Your cart is still saved. Try again in a moment.";
     } finally {
         submit.disabled = false;
     }
