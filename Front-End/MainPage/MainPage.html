@@ -6,14 +6,14 @@
     <title>DMA-MARKET</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="g-css.css">
     <script src="MainPage.js" defer></script>
 </head>
 <body>
     <header class="head">
-        <a class="logo" href="#top"><img src="./img/logo.jpg" alt="">DMA-MARKET</a>
+        <a class="logo" href="#top">DMA-MARKET</a>
         <label class="search">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input type="search" id="search" placeholder="Search products" aria-label="Search products">
@@ -22,24 +22,23 @@
             <button type="button" class="Login-button">Log in</button>
             <button type="button" class="Register-button">Register</button>
             <button type="button" class="Logout-button">Log out</button>
+            <button type="button" class="cart-button" aria-label="Open cart">
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                <span class="cart-sum">0.00 JOD</span>
+                <span class="cart-badge">0</span>
+            </button>
         </div>
     </header>
 
-    <!-- Stays at the top while scrolling -->
-    <div class="aisle-bar">
-        <nav class="aisles" aria-label="Categories"></nav>
-        <button type="button" class="cart-button" aria-label="Open cart">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-            <span class="cart-sum">0.00 JOD</span>
-            <span class="cart-badge">0</span>
-        </button>
-    </div>
+    <!-- MainPage.js adds one link per category here -->
+    <nav class="aisles" aria-label="Categories"></nav>
 
     <main id="top">
         <section class="market">
             <h1>Your weekly shop, delivered</h1>
-            <!-- MainPage.js puts one product from each category on these shelves -->
-            <div class="tiles" id="categories"></div>
+            <img src="./img/menu/watermelon.webp" alt="">
+            <img src="./img/menu/bread.webp" alt="">
+            <img src="./img/menu/cooking.webp" alt="">
         </section>
 
         <div class="tools">
@@ -60,20 +59,18 @@
 
     <div id="overlay" hidden></div>
 
-    <aside class="cart" aria-label="Cart" inert>
-        <div class="receipt">
+    <!-- Always open beside the products on wide screens, a drawer on small ones -->
+    <aside class="cart" aria-label="Cart">
         <div class="cart-head">
-            <h2>DMA-MARKET</h2>
+            <h2>Your cart</h2>
             <button type="button" class="closeCart" aria-label="Close cart"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <ul class="cart-items"></ul>
-        <p class="cart-empty">Your cart is empty.</p>
+        <p class="cart-empty">Your cart is empty. Press + on a product to add it.</p>
         <div class="cart-foot">
-            <p class="count">Items <span>0</span></p>
             <p class="total">Total <span>0.00 JOD</span></p>
+            <button type="button" class="primary checkout" disabled>Check out</button>
         </div>
-        </div>
-        <button type="button" class="primary checkout" disabled>Check out</button>
     </aside>
 
     <dialog id="popup" aria-labelledby="popupTitle">

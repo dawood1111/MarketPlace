@@ -75,20 +75,19 @@ const save = (key, collection) => localStorage.setItem(key, JSON.stringify([...c
 const cart = new Map(load("cart"));
 const favourites = new Set(load("favourites"));
 
+// Product name -> picture, for the cart. Filled when the products load.
+const pictures = new Map();
+
 /* ---------- Categories and products ---------- */
 
 categories.forEach((category) => {
-    const tile = el("a", "prod");
-    tile.href = `#category-${category.id}`;
+    const link = el("a");
+    link.href = `#category-${category.id}`;
+    link.hidden = true;
     const img = el("img");
     img.src = category.img;
     img.alt = "";
-    tile.append(img, el("span", "", category.name));
-    $(".tiles").append(tile);
-
-    const link = el("a", "", category.name);
-    link.href = `#category-${category.id}`;
-    link.hidden = true;
+    link.append(img, category.name);
     $(".aisles").append(link);
 
     const section = el("section", "firstpro");
@@ -126,16 +125,13 @@ function productCard(product) {
     img.src = `Image/${encodeURIComponent(product.fileName)}`;
     img.alt = "";
     img.loading = "lazy";
+    pictures.set(name, img.src);
 
-    const tag = el("div", "tag");
-    const cost = el("p", "price", price.toFixed(2));
-    cost.append(el("span", "", " JOD"));
-    tag.append(cost);
-
+    const photo = el("div", "photo");
     const title = el("h3", "", name);
     title.dir = "auto";
 
-    // Shows "Add to cart", or − 2 + when the product is already in the cart.
+    // Shows +, or − 2 + when the product is already in the cart.
     const stepper = el("div", "stepper");
     const less = button("less", "−", "Remove one", () => {
         changeQuantity(name, price, -1);
@@ -143,12 +139,13 @@ function productCard(product) {
     });
     const more = button("more", "+", "Add one", () => changeQuantity(name, price, 1));
     stepper.append(less, el("span", "in-cart"), more);
-    const add = button("add-to-cart", "Add to cart", "Add to cart:", () => {
+    const add = button("add-to-cart", "+", "Add to cart:", () => {
         changeQuantity(name, price, 1);
         more.focus();
     });
 
-    card.append(heart, img, tag, title, add, stepper);
+    photo.append(img, heart, add, stepper);
+    card.append(photo, el("p", "price", money(price)), title);
     return card;
 }
 
@@ -239,7 +236,7 @@ function watchAisles() {
             entries.forEach(({ target, isIntersecting }) => {
                 const link = $(`.aisles a[href="#${target.id}"]`);
                 link.toggleAttribute("aria-current", isIntersecting);
-                if (isIntersecting) $(".aisles").scrollTo({ left: link.offsetLeft - 60, behavior: "smooth" });
+                if (isIntersecting) $(".aisles").scrollTo({ left: link.offsetLeft - 60, top: 0, behavior: "smooth" });
             }),
         { rootMargin: "-25% 0px -74% 0px" }
     );
@@ -281,6 +278,9 @@ function showCart() {
     cart.forEach((item, name) => {
         count += item.quantity;
         const row = el("li");
+        const thumb = el("img");
+        thumb.alt = "";
+        if (pictures.has(name)) thumb.src = pictures.get(name);
         const title = el("p", "item-name", name);
         title.dir = "auto";
 
@@ -299,6 +299,7 @@ function showCart() {
             button("increase", "+", "Add one", 1)
         );
         row.append(
+            thumb,
             title,
             el("p", "item-price", money(item.price * item.quantity)),
             amount,
@@ -311,17 +312,27 @@ function showCart() {
     $(".cart-badge").hidden = count === 0;
     $(".cart-empty").hidden = count > 0;
     $(".checkout").disabled = count === 0;
-    $(".count span").textContent = count;
     $(".cart .total span").textContent = money(cartTotal());
     $(".cart-sum").textContent = money(cartTotal());
 }
 
+const wideScreen = matchMedia("(min-width: 1100px)");
+
 function openCart(open) {
     $(".cart").classList.toggle("open", open);
-    $(".cart").inert = !open;
     $("#overlay").hidden = !open;
-    (open ? $(".closeCart") : $(".cart-button")).focus();
+    $(".cart").inert = !open && !wideScreen.matches;
+    if (!wideScreen.matches) (open ? $(".closeCart") : $(".cart-button")).focus();
 }
+
+// On wide screens the cart is always visible, so it must always be usable.
+function placeCart() {
+    $(".cart").classList.remove("open");
+    $("#overlay").hidden = true;
+    $(".cart").inert = !wideScreen.matches;
+}
+wideScreen.addEventListener("change", placeCart);
+placeCart();
 
 $(".cart-button").addEventListener("click", () => openCart(true));
 $(".closeCart").addEventListener("click", () => openCart(false));

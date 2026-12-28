@@ -4,9 +4,9 @@ const $ = (selector) => document.querySelector(selector);
 
 // "Deliverd" is how the status is saved in the database, so the key keeps that spelling.
 const statuses = {
-    Pending: { label: "Pending", color: "#F0A030" },
+    Pending: { label: "Pending", color: "#F2B705" },
     Shipped: { label: "Shipped", color: "#2F7FD8" },
-    Deliverd: { label: "Delivered", color: "#2E9E62" },
+    Deliverd: { label: "Delivered", color: "#0A7A3D" },
     Canceled: { label: "Canceled", color: "#D64545" },
 };
 
@@ -132,7 +132,7 @@ const charts = {};
 
 function drawChart(id, config) {
     charts[id]?.destroy();
-    Chart.defaults.font.family = "Rubik, sans-serif";
+    Chart.defaults.font.family = "Readex Pro, sans-serif";
     Chart.defaults.font.size = 14;
     config.options = { responsive: true, maintainAspectRatio: false, ...config.options };
     charts[id] = new Chart(document.getElementById(id), config);
@@ -171,7 +171,7 @@ async function loadUsersChart() {
         type: "line",
         data: {
             labels: data.map((item) => item.day),
-            datasets: [{ label: "New users", data: data.map((item) => item.count), borderColor: "#B84A00", backgroundColor: "#F57C0026", fill: true, tension: 0.3 }],
+            datasets: [{ label: "New users", data: data.map((item) => item.count), borderColor: "#0A7A3D", backgroundColor: "#0A7A3D1F", fill: true, tension: 0.3 }],
         },
         options: {
             plugins: { legend: { display: false } },
