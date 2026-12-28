@@ -1,0 +1,24 @@
+/* Shared by the log in and register pages */
+* { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; font: 16px/1.5 "Rubik", sans-serif; color: #231A14; background: #fff; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #F57C00; outline-offset: 2px; }
+.TextContainer { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: clamp(24px, 5vw, 64px); color: #fff; background: linear-gradient(rgb(35 26 20 / .25), rgb(35 26 20 / .88)), url("../MainPage/Image/market.avif") center / cover #231A14; }
+.TextContainer p:first-child { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; }
+.TextContainer p { max-width: 32em; }
+main { display: grid; align-content: center; justify-items: center; padding: 32px 20px; }
+form { display: grid; gap: 18px; width: min(380px, 100%); }
+.logo { display: flex; align-items: center; gap: 10px; color: #B84A00; font-size: 20px; font-weight: 700; text-decoration: none; }
+.logo img { width: 46px; height: 46px; }
+h1 { font-size: 30px; line-height: 1.2; font-weight: 600; }
+label { font-size: 15px; font-weight: 500; }
+input { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 14px; border: 1px solid #A3978E; border-radius: 8px; font-weight: 400; }
+.hint { color: #6B5F57; font-size: 15px; font-weight: 400; }
+.error { color: #B3261E; font-size: 15px; font-weight: 400; }
+.error:empty { display: none; }
+label:has(.error:not(:empty)) input { border-color: #B3261E; }
+.Submit { min-height: 48px; border: 0; border-radius: 8px; background: #B84A00; color: #fff; font-weight: 500; cursor: pointer; }
+.Submit:hover { background: #963C00; }
+.Submit:disabled { opacity: .5; cursor: wait; }
+form a:not(.logo) { color: #B84A00; }
+@media (max-width: 760px) { body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .TextContainer { min-height: 190px; } }

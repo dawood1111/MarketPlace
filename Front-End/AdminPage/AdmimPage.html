@@ -1,259 +1,122 @@
 <!DOCTYPE html>
-<html>
-    
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Admin</title>
-    <link rel="stylesheet" href="AdminPage.css">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DMA-MARKET admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Boldonse&family=Concert+One&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Boldonse&family=Concert+One&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-      
-    <body>
-        <div class="Container">
-             <div class="header">
-                <div><i class="fa-solid fa-circle-user"></i></div>
-                 <div>Admin Panel</div>
-             </div>
-            <div class="SideBarContainer">
-                
-                <li>
-                    <button class="sections" data-section="section1"><i class="fa-solid fa-table"></i>           <span>Dashboard</span></button>
-                </li>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="AdminPage.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" defer></script>
+    <script src="AdminPage.js" defer></script>
+</head>
+<body>
+    <nav class="Container" aria-label="Admin">
+        <p class="header"><img src="../MainPage/img/logo.jpg" alt="">DMA-MARKET</p>
+        <button type="button" class="sections" data-section="section1"><i class="fa-solid fa-chart-line"></i>Dashboard</button>
+        <button type="button" class="sections" data-section="section4"><i class="fa-solid fa-bag-shopping"></i>Orders</button>
+        <button type="button" class="sections" data-section="section5"><i class="fa-solid fa-list"></i>Order items</button>
+        <button type="button" class="sections" data-section="section2"><i class="fa-solid fa-location-dot"></i>Addresses</button>
+        <button type="button" class="sections" data-section="section3"><i class="fa-solid fa-box-open"></i>Products</button>
+        <button type="button" class="LogOut"><i class="fa-solid fa-arrow-right-from-bracket"></i>Log out</button>
+    </nav>
 
-                <li>
-                    <button  class="sections" data-section="section3">
-                        <i class="fa-solid fa-wrench"></i>
-                        <span>Prodcut Management</span></button>
-        
-                </li>
+    <main>
+        <p class="notice" role="alert" hidden></p>
 
-                <li>
-                    <button class="sections" data-section="section4">
-                        <i class="fa-solid fa-bag-shopping"></i>
-                        <span>Orders</span></button>
-                </li>
-
-                <li>
-                    <button class="sections" data-section="section5"><i class="fa-solid fa-cash-register"></i><span>Order Items</span></button>
-                </li>
-
-        <li>
-            <button  class="sections" data-section="section2"><i class="fa-solid fa-location-dot"></i><span>Shipping Address</span></button>
-        </li>
-    
-      
-
-        
-
-        
-        <li>
-            <button class="LogOut" data-section="section5">
-                <i class="fa-solid fa-circle-left"></i>
-                LogOut</button>
-        </li>
-        
-    
-       
-    
+        <section id="section1" class="content">
+            <h1>Dashboard</h1>
+            <div class="dashboard">
+                <div class="figure"><p>Total revenue</p><p class="num1">–</p></div>
+                <div class="figure"><p>Total orders</p><p class="num3">–</p></div>
+                <div class="figure"><p>Buyers</p><p class="num2">–</p></div>
+                <div class="chart wide">
+                    <h2>New users by day of the month</h2>
+                    <div><canvas id="UserPerDay" role="img" aria-label="Line chart of new users by day of the month"></canvas></div>
+                </div>
+                <div class="chart">
+                    <h2>Orders by status</h2>
+                    <div><canvas id="OrderStatus" role="img" aria-label="Doughnut chart of orders by status"></canvas></div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <div class="sectionContainer">
-
-
-            <div id="section1" class="content" style="display: none;">
-                <h2 class="DashboardHeader">Dashboard</h2>
-
-                <div class="Container000">
-                    <div class="Container00">
-                        <P class="text1">Total Revenue</P> 
-                        <p class="num1">123</p>
-                     <i class="fa-solid fa-money-bill" id="icon1"></i>
-                           </div>
-    
-                  
-                    <div class="Container00">
-                        <P class="text1">Total Orders</P> 
-                        <p class="num3">123</p>
-                     <i class="fa-solid fa-cart-shopping" id="icon3"></i>
-                 </div>  
-                </div>
-
-                <canvas id="OrderStatus"  width="640px" height="250px"></canvas>
-                <div class="ChartContainer">
-                    <canvas id="UserPerDay" width="20" height="7"></canvas>
-              
-                
-                </div>
-               
-
-                         </div>
-         
-
-
-                <div id="section2" class="content" style="display: none;">
-                    <h2 class="SectionHeader">ShippingAddress</h2>
-                    <table class="Table2">
-                        <thead>
-                            <tr>
-                                <th>OrderId</th>
-                                <th>CustomerName</th>
-                                <th>Country</th>
-                                <th>City</th>
-                                <th>StreetAddress</th>
-                                <th>PhoneNumer</th>
-                                
-                               </tr>
-                        </thead>
-                        <tbody class="ShippingList"></tbody>
-                    </table>
-
-                </div>
-
-
-                <div id="section3" class="content" style="display: none;">
-
-                    <h2 class="PMHeader">ProductManagement</h2>
-
-                            <div class="AddContainer">
-                                <div class="addContainer">
-                                    <div class="Header00">Add</div>
-                                    <input type="text" placeholder="Enetr Name......" class="Name">
-                                    <input type="number" style="display: inline;" placeholder="Enetr Price...." class="Price">
-                                   
-                                    <input type="file" class="Image">
-                                    
-                                    <select class="category">
-             <option value="Fruit & Veg">Fruit & Veg</option>
-             <option value="Poultry,Meat & Seafood">Poultry, Meat & Seafood</option>
-             <option value="Bakery">Bakery</option>
-             <option value="Dairy & Eggs">Dairy & Eggs</option>
-             <option value="Deli">Deli</option>
-             <option value="Snaks & Chocolate">Snaks & Chocolate</option>
-              <option value="Disposabels">Disposabels</option>
-              <option value="Frozen Food">Frozen Food</option>
-               <option value="Coffe & Tea">Coffe & Tea</option>
-              <option value="Drinks">Drinks</option>
-               <option value="Cleaning & Laundry">Cleaning & Laundry</option>
-               <option value="Cooking & Baking">Cooking & Baking</option>
-</select><br>
-                                   
-                                    <button type="button"  onclick="ProductManagement('Add',event)">Submit</button>
-                                </div>
-                                  
-                                
-                            </div>
-                    
-
-                            <div class="UpdateContainer">
-                                <div class="updateContainer">
-                                    <div class="Header00">Update</div>
-                                <input type="text" placeholder="Enetr Product Name....." class="productName">
-                                <input type="text" placeholder="Enter New Name...." class="newProduct">
-                                <input type="number" placeholder="Enter New Price"
-                                class="newPrice">
-                                <br>
-                                <button type="button" onclick="ProductManagement('Update',event)">Submit</button>
-                            </div>
-                              
-
-                            </div>
-                          
-                 
-                    
-                   
-                    
-\                            <div class="DeleteContainer">
-
-                            <div class="deleteContainer">
-                                <div class="Header00">Delete</div>
-                                <input type="text" placeholder="Enter Product Name" class="DeleteName"><br>
-                                <button type="button" onclick="ProductManagement('Delete',event)">Submit</button>
-                            </div>
-                          
-                            </div>
-                       </fieldset>
-                    </form>
-                    
-                  
-                    
-
-
-                </div>
-               <div id="section4" class="content"  style="display: none;">
-                <div>
-                    <h2 class="SectionHeader">Order</h2>
-                    <table class="Table1">
-                        <thead>
-                            <tr>
-                                <th>OrderId</th>
-                                <th>CustomerName</th>
-                                <th>Date</th>
-                                <th>Total</th>
-                                <th>OrderStatus</th>
-                                <th>UpdateStatus</th>
-                                
-                                
-                               </tr>
-                        </thead>
-                        <tbody class="OrderList"></tbody>
-                    </table>
-                    <div class="UpdateContainer01 hidden" >
-                        <button class="exit">X</button>
-                        <select name="" id="" class="menu">
-                            <option value="Pending">Pending</option>
-                            <option value="Canceled">Canceled</option>
-                            <option value="Deliverd">Deliverd</option>
-                            <option value="Shipped">Shipped</option>
-                        </select>
-                       
-                        <input type="text" placeholder="Description">
-                        <button class="Update-Btn">Update</button>
-
-                    </div>
-                </div>
-                    
-
-    
-
-                </div>
-
-                <div>
-                    <div id="section5" class="content"  style="display: none;">
-                        <h2 class="SectionHeader">OrdeItems</h2>
-                <table class="Table3">
-                    <thead>
-                        <tr>
-                            <th>OrderId</th>
-                            <th>Id</th>
-                            <th>ProductName</th>
-                            <th>Quantity</th>
-                            <th>Price</th>
-                            <th>TotalPrice</th>
-                            
-                           </tr>
-                    </thead>
-                    <tbody class="OrderItems"></tbody>
-                 
-                
+        <section id="section4" class="content" hidden>
+            <h1>Orders</h1>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody class="OrderList"></tbody>
                 </table>
-                    </div> 
-                  
-                  
-                
-                </div>
-       
+            </div>
+        </section>
 
-        </div>
-          <div class="hidden">
+        <section id="section5" class="content" hidden>
+            <h1>Order items</h1>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Order</th><th>Item</th><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead>
+                    <tbody class="OrderItems"></tbody>
+                </table>
+            </div>
+        </section>
 
-          </div>
-        
-       <script src="AdminPage.js" ></script>
-    </body>
+        <section id="section2" class="content" hidden>
+            <h1>Delivery addresses</h1>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Order</th><th>Customer</th><th>Country</th><th>City</th><th>Street</th><th>Phone</th></tr></thead>
+                    <tbody class="ShippingList"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="section3" class="content" hidden>
+            <h1>Products</h1>
+            <div class="forms">
+                <form class="addContainer">
+                    <h2>Add a product</h2>
+                    <label>Name <input type="text" class="Name" required></label>
+                    <label>Price (JOD) <input type="number" class="Price" min="0" step="0.01" required></label>
+                    <label>Category
+                        <!-- The values match the category names in the database. -->
+                        <select class="category">
+                            <option value="Fruit & Veg">Fruit & Veg</option>
+                            <option value="Poultry,Meat & Seafood">Poultry, Meat & Seafood</option>
+                            <option value="Bakery">Bakery</option>
+                            <option value="Dairy & Eggs">Dairy & Eggs</option>
+                            <option value="Deli">Deli</option>
+                            <option value="Snaks & Chocolate">Snacks & Chocolate</option>
+                            <option value="Disposabels">Disposables</option>
+                            <option value="Frozen Food">Frozen Food</option>
+                            <option value="Coffe & Tea">Coffee & Tea</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Cleaning & Laundry">Cleaning & Laundry</option>
+                            <option value="Cooking & Baking">Cooking & Baking</option>
+                        </select>
+                    </label>
+                    <label>Photo <input type="file" class="Image" accept="image/*" required></label>
+                    <button type="submit" class="primary">Add product</button>
+                    <p class="result" role="status"></p>
+                </form>
+                <form class="updateContainer">
+                    <h2>Update a product</h2>
+                    <label>Current name <input type="text" class="productName" required></label>
+                    <label>New name (optional) <input type="text" class="newProduct"></label>
+                    <label>New price in JOD (optional) <input type="number" class="newPrice" min="0" step="0.01"></label>
+                    <button type="submit" class="primary">Update product</button>
+                    <p class="result" role="status"></p>
+                </form>
+                <form class="deleteContainer">
+                    <h2>Delete a product</h2>
+                    <label>Name <input type="text" class="DeleteName" required></label>
+                    <button type="submit" class="danger">Delete product</button>
+                    <p class="result" role="status"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
 </html>

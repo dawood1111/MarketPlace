@@ -1,128 +1,55 @@
- 
- 
- 
- 
+const API = "http://localhost:5296";
+const form = document.querySelector(".Register-Form");
+const formError = form.querySelector(".form-error");
+const submit = form.querySelector(".Submit");
 
+const userName = form.querySelector(".UserName");
+const email = form.querySelector(".Email");
+const password = form.querySelector(".Password");
 
-function SetError(element,message){
-     const InputElement=element.parentElement;
-    const ErrorDisplay=InputElement.querySelector('.error');
-    ErrorDisplay.innerHTML=message;
-    InputElement.classList.add('error')
-    InputElement.classList.remove('success')
-    
-
-}
-function SetSuccess(element){
-    const InputElement=element.parentElement;
-    const ErrorDisplay=InputElement.querySelector('.error');
-
-    ErrorDisplay.innerHTML='';
-    InputElement.classList.add('success')
-     InputElement.classList.remove('error'); 
-
-
+// Shows the message under the input. An empty message clears it.
+function setError(input, message) {
+    input.parentElement.querySelector(".error").textContent = message;
+    return message === "";
 }
 
-
-function ValidateInput(){
- const UserName = document.querySelector('.UserName');
-    const Email = document.querySelector('.Email');
-    const Password = document.querySelector('.Password');
- 
-
-    const hasUppercase=/[A-Z]/.test(Password.value)
- const hasNonAlphanumeric = /[^a-zA-Z0-9\s]/.test(Password.value);
-
-
-    if(UserName.value.trim()===''){
-        SetError(UserName,'UserName is required')
-
-    }else{
-
-        SetSuccess(UserName)
-    }
-
-
-    if(Email.value.trim()===''){
-        SetError(Email,'Email is required')
-    }else{
-        SetSuccess(Email)
-    }
-
-
-    if(Password.value===''){
-        SetError(Password,'Password is required')
-    }else{
-        SetSuccess(Password)
-    }
-
-
-    if(Password.value.length<10){
-        SetError(Password,'Password length should be at least 10')
-    }else{
-        SetSuccess(Password)
-    }
-
-    if(!hasUppercase){
-        SetError(Password,'Should contain at least one Upper case')
-    }else{
-        SetError(Password)
-    }
-    if(!hasNonAlphanumeric){
-
-        SetError(Password,'Should contain NonAlphaNumaric')
-    }else{
-        SetSuccess(Password)
-    }
-
-
-
+function passwordProblem(value) {
+    if (value.length < 10) return "Use at least 10 characters.";
+    if (!/[A-Z]/.test(value)) return "Add a capital letter.";
+    if (!/[^a-zA-Z0-9\s]/.test(value)) return "Add a symbol, such as ! or #.";
+    return "";
 }
 
-
- 
- 
- 
- document.querySelector(".Register-Form").addEventListener("submit",async (e)=>{
-
-    e.preventDefault();
-
-const UserName=document.querySelector('.UserName').value;
-const Email=document.querySelector('.Email').value;
-const Password=document.querySelector('.Password').value;
-
-
-   const User={
-    UserName:UserName,
-    Email:Email,
-    Password:Password
-}
- ValidateInput();
-
-const url="http://localhost:5296/User/Resgister";
-
-const response= await fetch(url,{
-    method:"POST",
-    headers: {
-    'Content-Type': 'application/json'
-         },
-     body: JSON.stringify(User)
-})
-if(response.ok){
-    const token= await response.text();
-    localStorage.setItem('token',token)
-    window.location.href="http://127.0.0.1:5500/api/Front-End/MainPage/MainPage.html"
+function validate() {
+    const checks = [
+        setError(userName, userName.value.trim() ? "" : "Enter a user name."),
+        setError(email, email.value.trim() && email.validity.valid ? "" : "Enter a valid email address."),
+        setError(password, passwordProblem(password.value)),
+    ];
+    return checks.every(Boolean);
 }
 
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    formError.textContent = "";
+    if (!validate()) return;
+    submit.disabled = true;
 
-})
-
-function LoginNavigator(){
-window.location.href='http://127.0.0.1:5500/api/Front-End/AuthenticationInterface/Login/Log-In.html'
-}
-
-
-
-
-
+    try {
+        const response = await fetch(`${API}/User/Resgister`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ UserName: userName.value, Email: email.value, Password: password.value }),
+        });
+        if (response.ok) {
+            localStorage.setItem("token", await response.text());
+            window.location.href = "../../MainPage/MainPage.html";
+            return;
+        }
+        formError.textContent = "We couldn't create the account. The user name may already be taken.";
+    } catch (error) {
+        console.error(error);
+        formError.textContent = "We couldn't reach the store. Try again in a moment.";
+    }
+    submit.disabled = false;
+});
