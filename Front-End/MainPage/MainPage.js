@@ -390,6 +390,7 @@ function showCart() {
     $(".checkout").disabled = count === 0;
     $(".cart .total span").textContent = money(cartTotal());
     $(".cart-sum").textContent = money(cartTotal());
+    $(".cart-button").setAttribute("aria-label", `Open cart, ${money(cartTotal())} ${count || ""}`.trim());
 }
 
 const wideScreen = matchMedia("(min-width: 1100px)");
