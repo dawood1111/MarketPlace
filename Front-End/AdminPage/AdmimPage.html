@@ -40,11 +40,16 @@
                     <h2>Orders by status</h2>
                     <div><canvas id="OrderStatus" role="img" aria-label="Doughnut chart of orders by status"></canvas></div>
                 </div>
+                <div class="chart all">
+                    <h2>Best sellers</h2>
+                    <ol class="best"></ol>
+                </div>
             </div>
         </section>
 
         <section id="section4" class="content" hidden>
             <h1>Orders</h1>
+            <div class="filters" role="group" aria-label="Show orders by status"></div>
             <div class="table">
                 <table>
                     <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
@@ -75,48 +80,54 @@
 
         <section id="section3" class="content" hidden>
             <h1>Products</h1>
-            <div class="forms">
-                <form class="addContainer">
-                    <h2>Add a product</h2>
-                    <label>Name <input type="text" class="Name" required></label>
-                    <label>Price (JOD) <input type="number" class="Price" min="0" step="0.01" required></label>
-                    <label>Category
-                        <!-- The values match the category names in the database. -->
-                        <select class="category">
-                            <option value="Fruit & Veg">Fruit & Veg</option>
-                            <option value="Poultry,Meat & Seafood">Poultry, Meat & Seafood</option>
-                            <option value="Bakery">Bakery</option>
-                            <option value="Dairy & Eggs">Dairy & Eggs</option>
-                            <option value="Deli">Deli</option>
-                            <option value="Snaks & Chocolate">Snacks & Chocolate</option>
-                            <option value="Disposabels">Disposables</option>
-                            <option value="Frozen Food">Frozen Food</option>
-                            <option value="Coffe & Tea">Coffee & Tea</option>
-                            <option value="Drinks">Drinks</option>
-                            <option value="Cleaning & Laundry">Cleaning & Laundry</option>
-                            <option value="Cooking & Baking">Cooking & Baking</option>
-                        </select>
-                    </label>
-                    <label>Photo <input type="file" class="Image" accept="image/*" required></label>
-                    <button type="submit" class="primary">Add product</button>
-                    <p class="result" role="status"></p>
-                </form>
-                <form class="updateContainer">
-                    <h2>Update a product</h2>
-                    <label>Current name <input type="text" class="productName" required></label>
-                    <label>New name (optional) <input type="text" class="newProduct"></label>
-                    <label>New price in JOD (optional) <input type="number" class="newPrice" min="0" step="0.01"></label>
-                    <button type="submit" class="primary">Update product</button>
-                    <p class="result" role="status"></p>
-                </form>
-                <form class="deleteContainer">
-                    <h2>Delete a product</h2>
-                    <label>Name <input type="text" class="DeleteName" required></label>
-                    <button type="submit" class="danger">Delete product</button>
-                    <p class="result" role="status"></p>
-                </form>
+            <div class="product-tools">
+                <input type="search" class="findProduct" placeholder="Search products" aria-label="Search products">
+                <select class="findCategory" aria-label="Category"><option value="">All categories</option></select>
+                <button type="button" class="primary openAdd">Add a product</button>
             </div>
+            <p class="product-message" role="status"></p>
+            <div class="product-grid"></div>
         </section>
     </main>
+
+    <dialog id="addDialog" aria-label="Add a product">
+        <form class="addContainer">
+            <h2>Add a product</h2>
+            <label>Name <input type="text" class="Name" required></label>
+            <label>Price (JOD) <input type="number" class="Price" min="0" step="0.01" required></label>
+            <label>Category
+                <!-- The values match the category names in the database. -->
+                <select class="category">
+                    <option value="Fruit & Veg">Fruit & Veg</option>
+                    <option value="Poultry,Meat & Seafood">Poultry, Meat & Seafood</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Dairy & Eggs">Dairy & Eggs</option>
+                    <option value="Deli">Deli</option>
+                    <option value="Snaks & Chocolate">Snacks & Chocolate</option>
+                    <option value="Disposabels">Disposables</option>
+                    <option value="Frozen Food">Frozen Food</option>
+                    <option value="Coffe & Tea">Coffee & Tea</option>
+                    <option value="Drinks">Drinks</option>
+                    <option value="Cleaning & Laundry">Cleaning & Laundry</option>
+                    <option value="Cooking & Baking">Cooking & Baking</option>
+                </select>
+            </label>
+            <label>Photo <input type="file" class="Image" accept="image/*" required></label>
+            <div class="dialog-buttons"><button type="button" class="cancel">Cancel</button><button type="submit" class="primary">Add product</button></div>
+            <p class="result" role="status"></p>
+        </form>
+    </dialog>
+
+    <dialog id="editDialog" aria-label="Edit product">
+        <form class="updateContainer">
+            <h2>Edit product</h2>
+            <label>Name <input type="text" class="newProduct" required></label>
+            <label>Price (JOD) <input type="number" class="newPrice" min="0" step="0.01" required></label>
+            <div class="dialog-buttons"><button type="button" class="cancel">Cancel</button><button type="submit" class="primary">Save changes</button></div>
+            <p class="result" role="status"></p>
+        </form>
+    </dialog>
+
+    <p class="toast" role="status"></p>
 </body>
 </html>

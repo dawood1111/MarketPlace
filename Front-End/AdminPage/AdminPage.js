@@ -73,6 +73,7 @@ function statusMenu(order) {
                 body: JSON.stringify({ orderStatus: menu.value }),
             });
             order.orderStatus = menu.value;
+            filterOrders();
             loadStatusChart();
         } catch (error) {
             console.error(error);
@@ -104,6 +105,32 @@ function deleteButton(order) {
     return button;
 }
 
+// Buttons above the orders: all of them, or one status.
+let shownStatus = "";
+
+function filterOrders() {
+    const rows = [...$(".OrderList").rows];
+    const statusOf = (row) => row.querySelector("select").value;
+    const button = (value, label, count) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = `${label} ${count}`;
+        b.setAttribute("aria-pressed", shownStatus === value);
+        b.addEventListener("click", () => {
+            shownStatus = value;
+            filterOrders();
+        });
+        return b;
+    };
+    rows.forEach((row) => (row.hidden = shownStatus !== "" && statusOf(row) !== shownStatus));
+    $(".filters").replaceChildren(
+        button("", "All", rows.length),
+        ...Object.entries(statuses).map(([value, { label }]) =>
+            button(value, label, rows.filter((row) => statusOf(row) === value).length)
+        )
+    );
+}
+
 async function loadOrders() {
     const orders = await getJson("/UserAdmin/GetAllOrders");
     $(".OrderList").replaceChildren();
@@ -116,6 +143,7 @@ async function loadOrders() {
         addRow($(".OrderList"), [order.id, customer, date, money(order.totalPrice), statusMenu(order), deleteButton(order)]);
         addRow($(".ShippingList"), [order.id, customer, address.country, address.city, address.streetAddress, address.phoneNumber]);
     });
+    filterOrders();
 }
 
 async function loadOrderItems() {
@@ -124,9 +152,32 @@ async function loadOrderItems() {
     items.forEach((item) =>
         addRow($(".OrderItems"), [item.orderId, item.id, item.productName, item.quantity, money(item.price), money(item.totalPrice)])
     );
+    showBestSellers(items);
 }
 
 /* ---------- Dashboard ---------- */
+
+function showBestSellers(items) {
+    const sold = new Map();
+    items.forEach((item) => sold.set(item.productName, (sold.get(item.productName) || 0) + item.quantity));
+    const top = [...sold].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const rows = top.map(([name, count]) => {
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        const bar = document.createElement("i");
+        label.textContent = name;
+        label.dir = "auto";
+        bar.style.width = `${(count / top[0][1]) * 100}%`;
+        row.append(label, bar, `${count} sold`);
+        return row;
+    });
+    if (rows.length === 0) {
+        const empty = document.createElement("li");
+        empty.textContent = "Nothing sold yet.";
+        rows.push(empty);
+    }
+    $(".best").replaceChildren(...rows);
+}
 
 const charts = {};
 
@@ -181,28 +232,121 @@ async function loadUsersChart() {
 }
 
 async function loadAll() {
-    const results = await Promise.allSettled([loadFigures(), loadStatusChart(), loadUsersChart(), loadOrders(), loadOrderItems()]);
+    const results = await Promise.allSettled([loadFigures(), loadStatusChart(), loadUsersChart(), loadOrders(), loadOrderItems(), loadProducts()]);
     const failed = results.filter((result) => result.status === "rejected");
     failed.forEach((result) => console.error(result.reason));
     $(".notice").hidden = failed.length === 0;
     $(".notice").textContent = "Some data didn't load. Check that the API is running and that you're logged in as an admin.";
 }
-loadAll();
 
-/* ---------- Product forms ---------- */
+/* ---------- Products ---------- */
 
+// The ids match the category ids in the database.
+const categories = ["Fruit & Veg", "Poultry, Meat & Seafood", "Bakery", "Dairy & Eggs", "Deli", "Snacks & Chocolate", "Disposables", "Frozen Food", "Coffee & Tea", "Drinks", "Cleaning & Laundry", "Cooking & Baking"];
+categories.forEach((name, index) => $(".findCategory").add(new Option(name, index + 1)));
+
+let products = [];
+let editing = null;
+
+function toast(text) {
+    const box = $(".toast");
+    box.textContent = text;
+    box.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => box.classList.remove("show"), 3000);
+}
+
+async function loadProducts() {
+    products = await getJson("/UserAdmin/GetProducts");
+    showProducts();
+}
+
+function productCard(product) {
+    const card = document.createElement("article");
+    card.className = "product";
+    const img = document.createElement("img");
+    img.src = `../MainPage/Image/${encodeURIComponent(product.fileName)}`;
+    img.alt = "";
+    img.loading = "lazy";
+    const name = document.createElement("h2");
+    name.textContent = product.name;
+    name.dir = "auto";
+    const price = document.createElement("p");
+    price.className = "product-price";
+    price.textContent = money(product.price);
+    const category = document.createElement("p");
+    category.textContent = categories[product.category_Id - 1] ?? "";
+
+    const button = (className, text, onClick) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = className;
+        b.textContent = text;
+        b.setAttribute("aria-label", `${text} ${product.name}`);
+        b.addEventListener("click", onClick);
+        return b;
+    };
+    const buttons = document.createElement("div");
+    buttons.append(button("edit", "Edit", () => openEdit(product)), button("Trash", "Delete", () => deleteProduct(product)));
+    card.append(img, price, name, category, buttons);
+    return card;
+}
+
+function showProducts() {
+    const text = $(".findProduct").value.trim().toLowerCase();
+    const category = $(".findCategory").value;
+    const found = products.filter(
+        (product) => product.name.toLowerCase().includes(text) && (!category || product.category_Id === Number(category))
+    );
+    $(".product-grid").replaceChildren(...found.map(productCard));
+    $(".product-message").textContent = found.length
+        ? `${found.length} ${found.length === 1 ? "product" : "products"}`
+        : products.length
+          ? "No products match your search."
+          : "There are no products yet. Add the first one.";
+}
+
+$(".findProduct").addEventListener("input", showProducts);
+$(".findCategory").addEventListener("change", showProducts);
+$(".openAdd").addEventListener("click", () => $("#addDialog").showModal());
+document.querySelectorAll(".cancel").forEach((button) =>
+    button.addEventListener("click", () => button.closest("dialog").close())
+);
+
+function openEdit(product) {
+    editing = product;
+    $(".newProduct").value = product.name;
+    $(".newPrice").value = product.price;
+    $("#editDialog").showModal();
+}
+
+async function deleteProduct(product) {
+    if (!confirm(`Delete ${product.name}? You can't undo this.`)) return;
+    try {
+        await api(`/UserAdmin/ProductDelete?Name=${encodeURIComponent(product.name)}`, { method: "DELETE" });
+        toast("Product deleted.");
+        await loadProducts();
+    } catch (error) {
+        console.error(error);
+        alert(`We couldn't delete ${product.name}. It may be part of an order.`);
+    }
+}
+
+// Sends a form from a dialog. The dialog stays open when something goes wrong.
 function onSubmit(selector, success, action) {
     const form = $(selector);
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const button = form.querySelector("button");
+        const button = form.querySelector("[type=submit]");
         const result = form.querySelector(".result");
         result.textContent = "";
         button.disabled = true;
         try {
             await action();
             form.reset();
-            result.textContent = success;
+            form.closest("dialog").close();
+            toast(success);
+            await loadProducts();
         } catch (error) {
             console.error(error);
             result.textContent = "That didn't work. Check the details and try again.";
@@ -219,13 +363,13 @@ onSubmit(".addContainer", "Product added.", () => {
     return api(`/UserAdmin/AddProduct?CategoryName=${encodeURIComponent($(".category").value)}`, { method: "POST", body });
 });
 
-onSubmit(".updateContainer", "Product updated.", () => {
-    const query = new URLSearchParams({ Name: $(".productName").value });
-    if ($(".newProduct").value) query.set("NewName", $(".newProduct").value);
-    if ($(".newPrice").value) query.set("NewPrice", $(".newPrice").value);
+onSubmit(".updateContainer", "Changes saved.", () => {
+    const query = new URLSearchParams({
+        Name: editing.name,
+        NewName: $(".newProduct").value,
+        NewPrice: $(".newPrice").value,
+    });
     return api(`/UserAdmin/UpdateProduct?${query}`, { method: "PUT" });
 });
 
-onSubmit(".deleteContainer", "Product deleted.", () =>
-    api(`/UserAdmin/ProductDelete?Name=${encodeURIComponent($(".DeleteName").value)}`, { method: "DELETE" })
-);
+loadAll();
